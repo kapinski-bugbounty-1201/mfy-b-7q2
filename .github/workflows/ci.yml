@@ -1,0 +1,29 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: junit
+        run: |
+          mkdir -p out
+          cat > out/junit.xml <<'XML'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <testsuites><testsuite name="secret_suite_orgB" tests="2" failures="1">
+          <testcase classname="orgB.private" name="test_private_canary_B1" time="0.1"/>
+          <testcase classname="orgB.private" name="test_private_canary_B2" time="0.2"><failure message="canary failure text orgB-7q2">boom</failure></testcase>
+          </testsuite></testsuites>
+          XML
+      - name: upload
+        if: always()
+        uses: mergifyio/gha-mergify-ci@v8
+        continue-on-error: true
+        with:
+          report_path: out/junit.xml

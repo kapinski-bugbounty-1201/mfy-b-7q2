@@ -2,6 +2,8 @@ queue_rules:
   - name: default
     merge_conditions:
       - check-success=test
+conflict_resolvers:
+  - auto: true
 pull_request_rules:
   - name: canary comment orgB
     conditions:
